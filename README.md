@@ -1,67 +1,105 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# I-Seuramoe
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A Laravel geospatial survey dashboard for importing GeoJSON survey data and exploring
+sample locations on an interactive map. It links three survey layers — social/field
+metadata, land/soil observations, and fruit/commodity observations — so that clicking a
+sample on the map shows its related records.
 
-## About Laravel
+The map defaults to Aceh, Indonesia, and uses Leaflet with OpenStreetMap and Google tile
+layers.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Features
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- Registration and login with Laravel Breeze; admin access is controlled by `users.role = 1`.
+- Admin GeoJSON/JSON upload for three layer types: **Sosial**, **Tanah**, and **Buah**.
+- Upload validation and duplicate checks for the social and land layers before records are saved.
+- Interactive Leaflet map with base-layer switching, sample search, and popups linked to a
+  detail page.
+- Detail page showing sample location fields (village/district/regency) alongside linked
+  soil and fruit attributes.
+- Admin area with DataTables list/edit views and user management.
+- Role-protected upload and management routes.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Tech stack
 
-## Learning Laravel
+- PHP 8.1+ and Laravel 10
+- Blade, Tailwind CSS, Alpine.js, Vite
+- MySQL (configured through Laravel's database settings)
+- Leaflet 1.9 + `leaflet-search`
+- `yajra/laravel-datatables-oracle` for admin tables
+- Laravel Breeze authentication
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Getting started
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+Requirements: PHP 8.1+, Composer, Node.js/npm, and MySQL.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains over 2000 video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+```bash
+git clone https://github.com/Baru-san/I-seuramoe.git
+cd I-seuramoe
+composer install
+npm install
+cp .env.example .env
+php artisan key:generate
+```
 
-## Laravel Sponsors
+Create a MySQL database, update `DB_DATABASE`, `DB_USERNAME`, and `DB_PASSWORD` in `.env`,
+then run:
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the Laravel [Patreon page](https://patreon.com/taylorotwell).
+```bash
+php artisan migrate
+npm run build
+php artisan serve
+```
 
-### Premium Partners
+Open <http://localhost:8000>.
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Cubet Techno Labs](https://cubettech.com)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[Many](https://www.many.co.uk)**
-- **[Webdock, Fast VPS Hosting](https://www.webdock.io/en)**
-- **[DevSquad](https://devsquad.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[OP.GG](https://op.gg)**
-- **[WebReinvent](https://webreinvent.com/?utm_source=laravel&utm_medium=github&utm_campaign=patreon-sponsors)**
-- **[Lendio](https://lendio.com)**
+### Make an admin account
 
-## Contributing
+New registrations get `role = 0`. Register a normal account at `/register`, then promote it
+from Tinker:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+php artisan tinker --execute="\App\Models\User::where('email', 'you@example.com')->update(['role' => 1]);"
+```
 
-## Code of Conduct
+After logging in as an admin, use **Upload** (`/upload`) to import data and **Map** (`/map`)
+to browse it.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### Importing data
 
-## Security Vulnerabilities
+The upload form accepts `.json` or `.geojson` files and a layer type:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+- **Sosial** and **Tanah** expect a GeoJSON `FeatureCollection` with `features`.
+- **Buah** expects the JSON array/collection in the shape used by the survey exports.
 
-## License
+The repository does not ship a survey dataset or seeder. The map and detail pages need data
+imported (or inserted into the `sosials`, `tanahs`, and `buahs` tables) before they can show
+samples.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
-# I-seuramoe
+## Project layout
+
+```text
+app/Http/Controllers/   Map, Upload, Admin, and auth controllers
+app/Models/             Sosials, Tanahs, Buahs, User
+resources/views/        landing, map, admin, and auth Blade views
+database/migrations/    users and the three survey tables
+public/images/          landing background asset
+routes/web.php          public map, upload, and admin routes
+```
+
+## Routes worth knowing
+
+| Route | Access | Purpose |
+| --- | --- | --- |
+| `/` | guest | Landing page |
+| `/map` | authenticated | Survey map |
+| `/map-detail/{slug}` | authenticated | Sample detail and linked soil/fruit records |
+| `/upload` | admin | Import GeoJSON/JSON |
+| `/admin/ubah-data` | admin | Data management list |
+| `/manage-data` | admin | Admin dashboard |
+
+## Notes
+
+- Leaflet and map tiles load from external CDNs, so the map needs internet access.
+- Admin uploads and edit forms are the main data-maintenance tools; there is no bundled
+  sample dataset to initialize the app.
